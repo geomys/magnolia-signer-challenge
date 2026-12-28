@@ -18,6 +18,11 @@ On macOS, the system curl doesn't work, so run `brew install qemu curl` and use
 `$(brew --prefix curl)/bin/curl`. On Debian, install `qemu-system-x86`, or
 `qemu-system-arm` + `qemu-efi-aarch64`.
 
+Download the virtual machine for [arm64][] or [amd64][] (about 600 MB).
+
+[arm64]: https://github.com/geomys/magnolia-signer-challenge/releases/download/v1/magnolia-signer-arm64.tar
+[amd64]: https://github.com/geomys/magnolia-signer-challenge/releases/download/v1/magnolia-signer-amd64.tar
+
 ```sh
 tar xf magnolia-signer-arm64.tar
 cd magnolia-signer-arm64
