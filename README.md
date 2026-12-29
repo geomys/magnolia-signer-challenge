@@ -3,13 +3,15 @@
 This is a virtual machine that runs [magnolia-signer][] on Debian stable. There is
 one for arm64 and one for amd64. The one that matches your computer is much faster.
 
-The source is commit [`ba0673da8dd3`][source] of https://github.com/geomys/magnolia.
-[`build.sh`][] built the images on 2026-12-28 from the Debian 13 cloud images,
-with Go 1.27.5 and the Debian packages of that day.
+The source is commit [`837fb310b8e5`][source] of https://github.com/geomys/magnolia.
+[`build.sh`][] built the images on 2026-12-29 from the Debian 13 cloud images,
+with Go 1.27.5 and the Debian packages of that day. ZFS is from Debian backports.
 
-[magnolia-signer]: https://github.com/geomys/magnolia/tree/ba0673da8dd3fd5dae2ddcd2651b32aa87443393/cmd/magnolia-signer
-[source]: https://github.com/geomys/magnolia/tree/ba0673da8dd3fd5dae2ddcd2651b32aa87443393
-[`build.sh`]: https://github.com/geomys/magnolia/blob/ba0673da8dd3fd5dae2ddcd2651b32aa87443393/internal/signer/vmtest/image/build.sh
+This is v2. See the [changelog](#changelog) for what changed since v1.
+
+[magnolia-signer]: https://github.com/geomys/magnolia/tree/837fb310b8e5d80084ee50cfd276c36c821c612d/cmd/magnolia-signer
+[source]: https://github.com/geomys/magnolia/tree/837fb310b8e5d80084ee50cfd276c36c821c612d
+[`build.sh`]: https://github.com/geomys/magnolia/blob/837fb310b8e5d80084ee50cfd276c36c821c612d/internal/signer/vmtest/image/build.sh
 
 ## Run it
 
@@ -20,8 +22,8 @@ On macOS, the system curl doesn't work, so run `brew install qemu curl` and use
 
 Download the virtual machine for [arm64][] or [amd64][] (about 600 MB).
 
-[arm64]: https://github.com/geomys/magnolia-signer-challenge/releases/download/v1/magnolia-signer-arm64.tar
-[amd64]: https://github.com/geomys/magnolia-signer-challenge/releases/download/v1/magnolia-signer-amd64.tar
+[arm64]: https://github.com/geomys/magnolia-signer-challenge/releases/download/v2/magnolia-signer-arm64.tar
+[amd64]: https://github.com/geomys/magnolia-signer-challenge/releases/download/v2/magnolia-signer-amd64.tar
 
 ```sh
 tar xf magnolia-signer-arm64.tar
@@ -103,7 +105,7 @@ The signatures of trees are [tlog cosignatures][].
 
 [consistency proof]: https://www.rfc-editor.org/rfc/rfc9162.html#merkle-consistency-proofs
 [subtree]: https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-09#definition-of-a-subtree
-[signer package]: https://github.com/geomys/magnolia/tree/ba0673da8dd3fd5dae2ddcd2651b32aa87443393/internal/signer
+[signer package]: https://github.com/geomys/magnolia/tree/837fb310b8e5d80084ee50cfd276c36c821c612d/internal/signer
 [tlog cosignatures]: https://c2sp.org/tlog-cosignature
 
 ## Send Ethernet frames
@@ -133,8 +135,24 @@ NETDEV=dgram,local.type=unix,local.path=vm.sock,remote.type=unix,remote.path=hos
 
 ## Cut the power
 
-Kill QEMU, and run `./run.sh` again. (Note that this doesn't lose the writes
-that were not flushed to disk, like a real power cut might.)
+Kill QEMU, and run `./run.sh` again.
 
 The arguments of `run.sh` are passed to QEMU. For example, `./run.sh -s` lets you
 attach GDB to the kernel.
+
+## Changelog
+
+### v2 (2026-12-29)
+
+- Update ZFS from 2.3.9 to 2.4.5, from Debian backports. The older version has [a
+  bug][zfs-19481] that can lose a write after `fsync` reported it as durable, if the
+  power is cut at just the right time.
+- Add a `tc` filter that drops the packets before the nftables rule, which parses the
+  IP header of each packet. This is just further attack surface reduction.
+
+### v1 (2026-12-28)
+
+First release, from commit [`ba0673da8dd3`][v1-source].
+
+[zfs-19481]: https://github.com/openzfs/zfs/pull/19481
+[v1-source]: https://github.com/geomys/magnolia/tree/ba0673da8dd3fd5dae2ddcd2651b32aa87443393
